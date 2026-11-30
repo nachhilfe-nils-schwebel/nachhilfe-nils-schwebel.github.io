@@ -5,11 +5,15 @@
   "timeZone": "Europe/Berlin",
   "durationMinutes": 45,
   "stepMinutes": 15,
-  "generatedAt": "2026-11-30T05:04:20Z",
-  "validUntil": "2026-11-30T07:04:20Z",
+  "generatedAt": "2026-11-30T05:51:56Z",
+  "validUntil": "2026-11-30T07:51:56Z",
   "windowStart": "2026-11-30",
   "windowEnd": "2026-12-28",
   "slots": [
+    {
+      "date": "2026-12-03",
+      "time": "15:30"
+    },
     {
       "date": "2026-12-05",
       "time": "15:30"
