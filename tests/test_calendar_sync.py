@@ -50,6 +50,8 @@ class CalendarSyncTests(unittest.TestCase):
     def test_config_defaults_and_heartbeat_budget(self):
         self.assertEqual(self.config.poll_seconds, 60)
         self.assertEqual(self.config.refresh_minutes, 60)
+        self.assertEqual(self.config.availability.duration_minutes, 60)
+        self.assertEqual(SyncConfig.from_dict({"availability": {"durationMinutes": 45}}), self.config)
         self.assertEqual(self.config.availability.validity_hours, 2)
         self.assertEqual(self.config.availability.buffer_before_minutes, 30)
         self.assertEqual(self.config.availability.buffer_after_minutes, 30)
@@ -114,7 +116,7 @@ class CalendarSyncTests(unittest.TestCase):
 
     def test_public_schema_rejects_bad_constants_windows_dates_and_duplicates(self):
         mutations = (
-            {"schemaVersion": True}, {"durationMinutes": 45.0}, {"stepMinutes": 15.0},
+            {"schemaVersion": True}, {"durationMinutes": 60.0}, {"durationMinutes": 45}, {"stepMinutes": 15.0},
             {"status": "unconfigured"}, {"isDemo": True}, {"timeZone": "UTC"},
             {"generatedAt": "2026-10-05T08:00:00+00:00"},
             {"validUntil": "2026-10-05T08:00:00Z"},

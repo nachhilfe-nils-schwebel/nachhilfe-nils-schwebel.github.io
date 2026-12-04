@@ -44,7 +44,7 @@ def exif(entries):
 def unconfigured():
     return {
         "schemaVersion": 1, "status": "unconfigured", "isDemo": False,
-        "timeZone": "Europe/Berlin", "durationMinutes": 45, "stepMinutes": 15,
+        "timeZone": "Europe/Berlin", "durationMinutes": 60, "stepMinutes": 15,
         "generatedAt": None, "validUntil": None,
         "windowStart": "2026-10-05", "windowEnd": "2026-11-02", "slots": [],
     }
@@ -251,6 +251,8 @@ class BuildSiteTests(unittest.TestCase):
             "validUntil": "2026-10-05T10:00:00Z", "slots": [{"date": "2026-10-05", "time": "15:30"}],
         }
         self.write("availability.json", json.dumps(ready))
+        self.assertTrue(build_site(self.root).is_dir())
+        self.write("availability.json", json.dumps({**ready, "durationMinutes": 45}))
         self.assertTrue(build_site(self.root).is_dir())
         ready["slots"][0]["privateEvent"] = "Confidential"
         self.write("availability.json", json.dumps(ready))

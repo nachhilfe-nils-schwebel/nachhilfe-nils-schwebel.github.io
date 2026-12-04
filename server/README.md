@@ -4,9 +4,9 @@ The local updater reads synced iCloud calendars through macOS Calendar and publi
 
 ## Schedule
 
-Default availability is Monday–Saturday, 15:30–19:00 in Europe/Berlin, across four calendar weeks. Trials last 45 minutes and start on a 15-minute grid.
+Default availability is Monday–Saturday, 15:30–19:00 in Europe/Berlin, across four calendar weeks. Trials last 60 minutes and start on a 15-minute grid.
 
-Busy events receive a 30-minute buffer before and after. Overlapping blocked intervals are merged, then removed from the teaching window. Each remaining gap is packed with consecutive 45-minute trials, starting at the next 15-minute boundary. For example, an event ending at 15:45 allows trials from 16:15 after its buffer.
+Busy events receive a 30-minute buffer before and after. Overlapping blocked intervals are merged, then removed from the teaching window. Each remaining gap is packed with consecutive 60-minute trials, starting at the next 15-minute boundary. For example, an event ending at 15:45 allows trials from 16:15 after its buffer.
 
 Recurring, all-day and overnight events are included. Cancelled events and events marked Free do not block availability. Past start times are removed.
 
@@ -68,7 +68,7 @@ Defaults are in `calendar-config.example.json`; `calendar-config.local.json` tak
 - `minNoticeMinutes`: minimum notice before a trial can be requested.
 - `weeks`: 1–4. `validityHours`: 1–48. The refresh interval plus one poll must be shorter than the validity period.
 - `git.remote` and `git.branch`: publishing destination, defaulting to `origin` and `main`.
-- The website expects Europe/Berlin, 45-minute trials and a 15-minute start grid.
+- The updater publishes 60-minute trials in Europe/Berlin on a 15-minute start grid. It upgrades a local configuration using the previous 45-minute duration automatically. Until an older updater is restarted with the new code, the website offers hour-long trials only where its published intervals together cover the full hour.
 
 Only `availability.json` is pushed. The publisher preserves other checkout changes, retries concurrent remote updates and never force-pushes. Calendar read failures retain the previous snapshot without renewing it; publishing failures retry on the next poll.
 

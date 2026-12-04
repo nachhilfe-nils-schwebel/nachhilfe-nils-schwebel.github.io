@@ -187,7 +187,7 @@ def _validate_availability(path: Path):
             type(value["schemaVersion"]) is not int or value["schemaVersion"] != 1
             or value["status"] not in {"ready", "unconfigured"}
             or value["isDemo"] is not False or value["timeZone"] != "Europe/Berlin"
-            or type(value["durationMinutes"]) is not int or value["durationMinutes"] != 45
+            or type(value["durationMinutes"]) is not int or value["durationMinutes"] not in (45, 60)
             or type(value["stepMinutes"]) is not int or value["stepMinutes"] != 15
             or not isinstance(value["slots"], list) or len(value["slots"]) > 1000
         ):

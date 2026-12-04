@@ -9,7 +9,7 @@
     "weekdays": [0, 1, 2, 3, 4, 5],
     "startTime": "15:30",
     "endTime": "19:00",
-    "durationMinutes": 45,
+    "durationMinutes": 60,
     "stepMinutes": 15,
     "bufferBeforeMinutes": 30,
     "bufferAfterMinutes": 30,

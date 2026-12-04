@@ -39,7 +39,7 @@ class AvailabilitySettings:
     weekdays: tuple[int, ...] = (0, 1, 2, 3, 4, 5)
     start_time: str = "15:30"
     end_time: str = "19:00"
-    duration_minutes: int = 45
+    duration_minutes: int = 60
     step_minutes: int = 15
     buffer_before_minutes: int = 30
     buffer_after_minutes: int = 30

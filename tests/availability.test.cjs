@@ -8,9 +8,9 @@ const root = path.resolve(__dirname, '..');
 const NOW = '2026-10-06T10:00:00.000Z';
 const fixture = (overrides = {}) => ({
   schemaVersion: 1, status: 'ready', isDemo: false, timeZone: 'Europe/Berlin',
-  durationMinutes: 45, stepMinutes: 15, generatedAt: NOW, validUntil: '2026-10-08T10:00:00.000Z',
+  durationMinutes: 60, stepMinutes: 15, generatedAt: NOW, validUntil: '2026-10-08T10:00:00.000Z',
   windowStart: '2026-10-05', windowEnd: '2026-11-02',
-  slots: [{ date: '2026-10-06', time: '15:30' }, { date: '2026-10-06', time: '16:15' }, { date: '2026-10-07', time: '15:30' }],
+  slots: [{ date: '2026-10-06', time: '15:30' }, { date: '2026-10-06', time: '16:30' }, { date: '2026-10-07', time: '15:30' }],
   ...overrides
 });
 const flush = async () => { for (let i = 0; i < 4; i += 1) await new Promise(resolve => setImmediate(resolve)); };
@@ -54,6 +54,20 @@ test('schema validation rejects fabricated, malformed, duplicated and overlong s
     fixture({ status: 'unconfigured', generatedAt: null, validUntil: null }),
   ]) assert.equal(validate(value), null);
   assert.ok(validate(fixture({ status: 'unconfigured', generatedAt: null, validUntil: null, slots: [] })));
+});
+
+test('older availability offers full hours only inside continuous verified time', async t => {
+  const b = browser('booking.html'); t.after(() => b.dom.window.close());
+  const slots = ['15:30', '16:15', '17:00', '17:45', '18:45'].map(time => ({ date: '2026-10-06', time }));
+  slots.push(...['15:30', '16:30'].map(time => ({ date: '2026-10-07', time })));
+  b.w.fetch = async () => reply(fixture({ durationMinutes: 45, slots: slots.reverse() }));
+  b.run('availability.js');
+  await b.w.Availability.refresh();
+  const snapshot = b.w.Availability.getSnapshot();
+  assert.equal(snapshot.durationMinutes, 60);
+  assert.deepEqual(Array.from(snapshot.slots, slot => slot.id), [
+    '2026-10-06_15:30', '2026-10-06_16:30', '2026-10-06_17:30'
+  ]);
 });
 
 test('shared client deduplicates refreshes, filters past times and fails closed for stale/error data', async t => {
@@ -134,6 +148,7 @@ test('booking preserves available selections, clears removed selections and tran
   assert.equal(b.w.document.getElementById('booking-continue').disabled, false);
   const url = b.w.LessonSelection.contactUrl({ date: '2026-10-06', time: '15:30', format: 'online' });
   assert.match(url, /lessonTime=15%3A30/); assert.match(url, /lessonFormat=online/);
+  assert.equal(b.w.document.querySelector('[data-booking-i18n="summary.duration"]').textContent, '60 Minuten');
   await b.w.Availability.refresh();
   assert.equal(b.w.document.getElementById('booking-continue').disabled, false);
   data = fixture({ slots: [{ date: '2026-10-06', time: '16:15' }] });
@@ -142,6 +157,7 @@ test('booking preserves available selections, clears removed selections and tran
   assert.equal(b.w.document.getElementById('booking-error').hidden, false);
   assert.equal(b.w.LessonSelection.contactUrl({ date: '2026-10-06', time: '15:30', format: 'online' }), null);
   b.w.document.dispatchEvent(new b.w.CustomEvent('languagechange', { detail: { language: 'en' } }));
+  assert.equal(b.w.document.querySelector('[data-booking-i18n="summary.duration"]').textContent, '60 minutes');
   assert.match(b.w.document.getElementById('booking-error').textContent, /no longer available/);
   assert.doesNotMatch(b.w.document.body.textContent, /sample times|Sample times/);
 });
@@ -156,7 +172,7 @@ test('booking ignores an old continuation when selection changes during its refr
   assert.equal(b.w.document.getElementById('booking-continue').disabled, true);
   b.w.document.querySelectorAll('.time-button')[1].click();
   release(reply(fixture())); await flush();
-  assert.match(b.w.document.getElementById('selection-label').textContent, /16:15/);
+  assert.match(b.w.document.getElementById('selection-label').textContent, /16:30/);
   assert.equal(b.errors.length, 0);
 });
 
@@ -167,12 +183,12 @@ test('unchanged background refresh preserves keyboard focus on both day and time
   b.w.document.querySelector('[data-date="2026-10-06"]').focus();
   await b.w.Availability.refresh();
   assert.equal(b.w.document.activeElement.dataset.date, '2026-10-06');
-  b.w.document.querySelector('[data-slot="2026-10-06_16:15"]').focus();
+  b.w.document.querySelector('[data-slot="2026-10-06_16:30"]').focus();
   await b.w.Availability.refresh();
-  assert.equal(b.w.document.activeElement.dataset.slot, '2026-10-06_16:15');
+  assert.equal(b.w.document.activeElement.dataset.slot, '2026-10-06_16:30');
   assert.equal(b.w.document.getElementById('booking-continue').disabled, true);
   b.w.document.dispatchEvent(new b.w.CustomEvent('languagechange', { detail: { language: 'en' } }));
-  assert.equal(b.w.document.activeElement.dataset.slot, '2026-10-06_16:15');
+  assert.equal(b.w.document.activeElement.dataset.slot, '2026-10-06_16:30');
 });
 
 test('a removed focused time moves focus to another available time without selecting it', async t => {
@@ -258,7 +274,7 @@ test('selected lesson requires a fresh membership check before Web3Forms submiss
   data = fixture(); b.w.document.getElementById('lesson-availability-retry').click(); await flush();
   assert.equal(b.w.document.getElementById('selected-lesson').hidden, false);
   submit(b.w); await flush();
-  assert.equal(posts, 1); assert.equal(payload.lesson_duration, '45 Minuten');
+  assert.equal(posts, 1); assert.equal(payload.lesson_duration, '60 Minuten');
   assert.equal(payload.lesson_date, '2026-10-06'); assert.equal(payload.lesson_timezone, 'Europe/Berlin');
   assert.match(payload.lesson_note, /bestätige/);
   assert.match(b.w.document.getElementById('contact-status').textContent, /ob der Termin klappt/);

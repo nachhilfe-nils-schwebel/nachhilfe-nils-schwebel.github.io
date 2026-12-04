@@ -86,10 +86,12 @@ class SyncConfig:
     def from_dict(cls, raw):
         raw = _object(raw, {"availability", "pollSeconds", "refreshMinutes", "calendar", "git"}, "Configuration")
         availability = {"validityHours": 2, **raw.get("availability", {})} if isinstance(raw.get("availability", {}), dict) else raw["availability"]
+        if isinstance(availability, dict) and type(availability.get("durationMinutes")) is int and availability["durationMinutes"] == 45:
+            availability["durationMinutes"] = 60  # Upgrade the previous website's only supported duration.
         settings = AvailabilitySettings.from_dict(availability)
         # Keep the writer compatible with the static website's public schema.
-        if settings.time_zone != "Europe/Berlin" or settings.duration_minutes != 45 or settings.step_minutes != 15:
-            raise ValueError("The website requires Europe/Berlin, 45-minute trials, and a 15-minute grid.")
+        if settings.time_zone != "Europe/Berlin" or settings.duration_minutes != 60 or settings.step_minutes != 15:
+            raise ValueError("The website requires Europe/Berlin, 60-minute trials, and a 15-minute grid.")
         if settings.weeks > 4 or settings.validity_hours > 48:
             raise ValueError("Use at most four weeks and 48 hours of validity.")
         _integer(settings.buffer_before_minutes, "bufferBeforeMinutes", 0, 7 * 24 * 60)
@@ -144,7 +146,7 @@ def public_snapshot(raw):
         raise ValueError("Incomplete availability data.")
     if any(type(raw[key]) is not int for key in ("schemaVersion", "durationMinutes", "stepMinutes")) or \
             raw["schemaVersion"] != 1 or raw["status"] != "ready" or raw["isDemo"] is not False or \
-            raw["timeZone"] != "Europe/Berlin" or raw["durationMinutes"] != 45 or raw["stepMinutes"] != 15:
+            raw["timeZone"] != "Europe/Berlin" or raw["durationMinutes"] != 60 or raw["stepMinutes"] != 15:
         raise ValueError("Incompatible availability data.")
     start, end = date.fromisoformat(raw["windowStart"]), date.fromisoformat(raw["windowEnd"])
     if start.isoformat() != raw["windowStart"] or end.isoformat() != raw["windowEnd"] or not 0 < (end - start).days <= 28:
