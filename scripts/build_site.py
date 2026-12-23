@@ -359,6 +359,20 @@ def build_site(source_root: Path = ROOT) -> Path:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(_regular_file(source, relative), target)
         _verify_public_files(staging, files)
+        # Holiday closure: filter the deployed feed, not the updater's source,
+        # so each new calendar publication respects the same date restriction.
+        availability_path = staging / "availability.json"
+        availability = json.loads(availability_path.read_text(encoding="utf-8"))
+        open_slots = [
+            slot for slot in availability["slots"]
+            if not "2026-12-23" <= slot["date"] <= "2027-01-01"
+        ]
+        if len(open_slots) != len(availability["slots"]):
+            availability["slots"] = open_slots
+            availability_path.write_text(
+                json.dumps(availability, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
         if destination.exists():
             shutil.rmtree(destination)
         staging.rename(destination)
