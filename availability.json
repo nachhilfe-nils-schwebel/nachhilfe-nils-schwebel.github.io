@@ -5,26 +5,26 @@
   "timeZone": "Europe/Berlin",
   "durationMinutes": 45,
   "stepMinutes": 15,
-  "generatedAt": "2026-12-31T14:30:38Z",
-  "validUntil": "2026-12-31T16:30:38Z",
+  "generatedAt": "2026-12-31T14:45:53Z",
+  "validUntil": "2026-12-31T16:45:53Z",
   "windowStart": "2026-12-28",
   "windowEnd": "2027-01-25",
   "slots": [
     {
       "date": "2026-12-31",
-      "time": "15:45"
+      "time": "16:00"
     },
     {
       "date": "2026-12-31",
-      "time": "16:30"
+      "time": "16:45"
     },
     {
       "date": "2026-12-31",
-      "time": "17:15"
+      "time": "17:30"
     },
     {
       "date": "2026-12-31",
-      "time": "18:00"
+      "time": "18:15"
     },
     {
       "date": "2027-01-01",
