@@ -5,26 +5,26 @@
   "timeZone": "Europe/Berlin",
   "durationMinutes": 45,
   "stepMinutes": 15,
-  "generatedAt": "2027-01-02T14:30:29Z",
-  "validUntil": "2027-01-02T16:30:29Z",
+  "generatedAt": "2027-01-02T14:45:43Z",
+  "validUntil": "2027-01-02T16:45:43Z",
   "windowStart": "2026-12-28",
   "windowEnd": "2027-01-25",
   "slots": [
     {
       "date": "2027-01-02",
-      "time": "15:45"
+      "time": "16:00"
     },
     {
       "date": "2027-01-02",
-      "time": "16:30"
+      "time": "16:45"
     },
     {
       "date": "2027-01-02",
-      "time": "17:15"
+      "time": "17:30"
     },
     {
       "date": "2027-01-02",
-      "time": "18:00"
+      "time": "18:15"
     },
     {
       "date": "2027-01-08",
